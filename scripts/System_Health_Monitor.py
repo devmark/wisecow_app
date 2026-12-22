@@ -47,4 +47,4 @@ if disk > DISK_THRESHOLD:
 if processes > PROCESS_THRESHOLD:
     send_alert("Too many processes!")
 
-print("================================")
+print("*****************************")
