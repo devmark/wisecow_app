@@ -1,0 +1,102 @@
+name: Wisecow CI/CD
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wisecow-deployment
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate Kubernetes YAML
+        run: |
+          pip install yamllint
+          yamllint -d relaxed kubernetes/
+
+      - name: Validate Docker build
+        run: docker build -t wisecow:validate .
+
+  provision:
+    needs: validate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/wisecow:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/wisecow:${{ github.sha }}
+
+  deploy:
+    needs: provision
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure SSH
+        env:
+          SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.EC2_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/ec2_key
+          chmod 600 ~/.ssh/ec2_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Update deployment image
+        env:
+          IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/wisecow:${{ github.sha }}
+        run: |
+          cd kubernetes
+          kubectl set image --local \
+            -f deployment.yaml \
+            wisecow="$IMAGE" \
+            -o yaml > deployment.tmp
+          mv deployment.tmp deployment.yaml
+
+      - name: Copy Kubernetes manifests
+        run: |
+          ssh -i ~/.ssh/ec2_key \
+            ${{ secrets.EC2_USERNAME }}@${{ secrets.EC2_HOST }} \
+            "mkdir -p ~/wisecow-deploy"
+
+          scp -i ~/.ssh/ec2_key -r kubernetes \
+            ${{ secrets.EC2_USERNAME }}@${{ secrets.EC2_HOST }}:~/wisecow-deploy/
+
+      - name: Deploy to Kubernetes
+        run: |
+          ssh -i ~/.ssh/ec2_key \
+            ${{ secrets.EC2_USERNAME }}@${{ secrets.EC2_HOST }} \
+            "kubectl apply -f ~/wisecow-deploy/kubernetes/ &&
+             kubectl rollout status deployment/wisecow --timeout=180s &&
+             kubectl get pods &&
+             kubectl get svc &&
+             kubectl get ingress"

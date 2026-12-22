@@ -1,0 +1,21 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: wisecow-ingress
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - wisecow.test
+      secretName: wisecow-tls
+  rules:
+    - host: wisecow.test
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: wisecow-service
+                port:
+                  number: 80
