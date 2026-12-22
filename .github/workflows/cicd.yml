@@ -77,10 +77,10 @@ jobs:
         run: |
           cd kubernetes
           kubectl set image --local \
-            -f deployment.yaml \
+            -f deployment.yml \
             wisecow="$IMAGE" \
             -o yaml > deployment.tmp
-          mv deployment.tmp deployment.yaml
+          mv deployment.tmp deployment.yml
 
       - name: Copy Kubernetes manifests
         run: |
