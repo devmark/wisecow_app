@@ -9,20 +9,6 @@
 
 **Tech Stack:** AWS EC2, Ubuntu, Docker, Docker Hub, Minikube, GitHub Actions, NGINX Ingress, Python.
 
-### Architecture
-
-```mermaid
-flowchart LR
-    A[GitHub] --> B[GitHub Actions]
-    B --> C[Docker Hub]
-    B -->|SSH| D[EC2 / Minikube]
-    C --> D
-    E[HTTPS Client] --> F[NGINX Ingress]
-    F --> G[ClusterIP Service]
-    G --> H[Wisecow Pods]
-    D -. hosts .-> H
-```
-
 ### 1. Dockerization
 
 Containerized Wisecow with `fortune`, `cowsay` and `netcat`, exposing port `4499`.
@@ -35,8 +21,9 @@ curl http://localhost:4499
 
 **File:** [Dockerfile](Dockerfile)
 
-![Docker build](screenshots/01-docker-build.png)
-![Running container](screenshots/02-docker-container.png)
+![Docker build](./screenshots/dockerfile.png)
+![Running container](./screenshots/bash-container.png)
+![Running website](./screenshots/website.png)
 
 ### 2. Kubernetes Deployment
 

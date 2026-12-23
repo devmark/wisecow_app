@@ -4,6 +4,14 @@ on:
   push:
     branches:
       - main
+      
+    paths-ignore:
+      - '**/*.md'
+      - 'screenshots/**'
+      - 'docs/**'
+      - 'LICENSE'
+      - '.gitignore'
+
   workflow_dispatch:
 
 permissions:
