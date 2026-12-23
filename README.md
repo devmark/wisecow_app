@@ -9,6 +9,60 @@
 
 **Tech Stack:** AWS EC2, Ubuntu, Docker, Docker Hub, Minikube, GitHub Actions, NGINX Ingress, Python.
 
+### Prerequisites
+
+This project was implemented and tested on an AWS EC2
+instance running Ubuntu Linux.
+
+#### Infrastructure Requirements
+
+| Component | Recommended Configuration |
+|---|---|
+| Cloud Provider | AWS |
+| Instance | EC2 t3.medium or equivalent |
+| Operating System | Ubuntu Linux |
+| CPU | 2 vCPUs |
+| RAM | 4 GB |
+| Storage | 20 GB or more |
+| Security Group | SSH (22), HTTP (80), HTTPS (443) as required |
+
+#### Required Tools
+
+| Tool | Purpose |
+|---|---|
+| Git | Repository cloning and version control |
+| Docker | Container build and runtime |
+| Minikube | Kubernetes cluster |
+| kubectl | Kubernetes resource management |
+| NGINX Ingress Controller | HTTP/HTTPS traffic routing |
+| OpenSSL | TLS certificate generation |
+| Python 3 | Automation scripts |
+| pip and venv | Python dependency management |
+| curl | Application and HTTPS verification |
+
+#### Additional Requirements
+
+- GitHub account with GitHub Actions enabled.
+- Docker Hub account and access token.
+- SSH access to the EC2 instance.
+- Running Minikube cluster with the Ingress addon enabled.
+
+#### Verify Installed Tools
+
+```bash
+git --version
+docker --version
+minikube version
+kubectl version --client
+openssl version
+python3 --version
+curl --version
+```
+
+### Architecture Diagram
+![architecture Diagram](./screenshots/architecture.png)
+
+
 ### 1. Dockerization
 
 Containerized Wisecow with `fortune`, `cowsay` and `netcat`, exposing port `4499`.
@@ -66,16 +120,56 @@ kubectl rollout status deployment/wisecow
 
 ### 5. TLS Implementation (Challenge Goal)
 
-Configured NGINX Ingress with a self-signed certificate for `wisecow.test`, stored in the `wisecow-tls` Kubernetes Secret. HTTPS terminates at Ingress; internal traffic uses HTTP.
+Configured NGINX Ingress with a self-signed TLS
+certificate for `wisecow.test`.
+
+**1. Generate TLS Certificate**
 
 ```bash
-curl -k --resolve "wisecow.test:443:$(minikube ip)" https://wisecow.test
+mkdir -p ~/wisecow-tls
+cd ~/wisecow-tls
+
+openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+  -keyout tls.key \
+  -out tls.crt \
+  -subj "/CN=wisecow.test" \
+  -addext "subjectAltName=DNS:wisecow.test"
+
+chmod 600 tls.key
 ```
 
-`-k` bypasses certificate verification for testing only. Use a trusted certificate in production.
+**2. Create Kubernetes TLS Secret**
+
+```bash
+kubectl create secret tls wisecow-tls \
+  --cert=tls.crt \
+  --key=tls.key
+```
+
+**3. Apply Ingress Configuration**
+
+From the project root directory:
+
+```bash
+kubectl apply -f kubernetes/ingress.yml
+```
+
+**4. Test HTTPS Connectivity**
+
+```bash
+curl -k --resolve "wisecow.test:443:$(minikube ip)" \
+  https://wisecow.test
+```
+
+HTTPS terminates at NGINX Ingress, while internal
+communication uses HTTP.
+
+**Note:** The self-signed certificate is valid for 365 days.
+The `-k` flag bypasses certificate verification for testing only.
 
 ![HTTPS response](./screenshots/https.png)
 ![TLS output](./screenshots/tls.png)
+
 
 ## Problem Statement 2: Python Automation
 
