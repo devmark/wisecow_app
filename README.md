@@ -34,8 +34,6 @@ instance running Ubuntu Linux.
 | Docker | Container build and runtime |
 | Minikube | Kubernetes cluster |
 | kubectl | Kubernetes resource management |
-| NGINX Ingress Controller | HTTP/HTTPS traffic routing |
-| OpenSSL | TLS certificate generation |
 | Python 3 | Automation scripts |
 | pip and venv | Python dependency management |
 | curl | Application and HTTPS verification |
