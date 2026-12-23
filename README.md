@@ -52,7 +52,6 @@ git --version
 docker --version
 minikube version
 kubectl version --client
-openssl version
 python3 --version
 curl --version
 ```
