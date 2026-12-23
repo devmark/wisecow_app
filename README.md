@@ -38,15 +38,12 @@ kubectl get pods,svc,ingress
 
 Requires configured Minikube, Ingress, TLS secret and container image.
 
-![Kubernetes pods](screenshots/04-kubernetes-pods.png)
-![Service and Ingress](screenshots/05-kubernetes-service-ingress.png)
+![Kubernetes pods](./screenshots/kubernetes-pods.png)
 
 ### 3. Continuous Integration (CI)
 
 GitHub Actions triggers on pushes to `main` or manual execution.
 
-| Stage | Action |
-|---|---|
 | Validate | Lint Kubernetes YAML and test Docker build |
 | Provision | Build and push image to Docker Hub |
 | Deploy | Deploy updated manifests to EC2 via SSH |
@@ -55,8 +52,8 @@ GitHub Actions triggers on pushes to `main` or manual execution.
 
 **File:** [GitHub Actions workflows](.github/workflows/)
 
-![CI/CD pipeline](screenshots/06-github-actions.png)
-![Docker Hub image](screenshots/07-dockerhub.png)
+![CI/CD pipeline](screenshots/github-actions.png)
+![Docker Hub image](screenshots/dockerhub.png)
 
 ### 4. Continuous Deployment (Challenge Goal)
 
