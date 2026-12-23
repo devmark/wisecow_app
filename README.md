@@ -52,8 +52,8 @@ GitHub Actions triggers on pushes to `main` or manual execution.
 
 **File:** [GitHub Actions workflows](.github/workflows/)
 
-![CI/CD pipeline](screenshots/github-actions.png)
-![Docker Hub image](screenshots/dockerhub.png)
+![CI/CD pipeline](./screenshots/github-actions.png)
+![Docker Hub image](./screenshots/dockerhub.png)
 
 ### 4. Continuous Deployment (Challenge Goal)
 
@@ -62,9 +62,7 @@ After a successful image push, GitHub Actions connects to EC2 via SSH and deploy
 ```bash
 kubectl rollout status deployment/wisecow
 ```
-
-![Deployment job](screenshots/08-deployment-job.png)
-![Rollout status](screenshots/09-rollout-status.png)
+![Rollout status](./screenshots/rollout-status.png)
 
 ### 5. TLS Implementation (Challenge Goal)
 
@@ -76,47 +74,59 @@ curl -k --resolve "wisecow.test:443:$(minikube ip)" https://wisecow.test
 
 `-k` bypasses certificate verification for testing only. Use a trusted certificate in production.
 
-![HTTPS response](screenshots/11-https-curl.png)
-![Browser output](screenshots/12-browser-https.png)
-
-### 6. Submission Artifacts
-
-The repository contains the application source, Dockerfile, Kubernetes manifests, CI/CD workflow and Python scripts. Confirm public visibility before submission and exclude credentials and private keys.
-
----
+![HTTPS response](./screenshots/https.png)
+![TLS output](./screenshots/tls.png)
 
 ## Problem Statement 2: Python Automation
 
 **Selected objectives:** System Health Monitoring and Application Health Checker.
 
-### Setup
+### Setup and Dependencies
+
+Run the `setup.sh` script to install Python, create a virtual
+environment, and install the required dependencies (`psutil`
+and `requests`).
 
 ```bash
 cd scripts
-python3 -m venv venv
+chmod +x setup.sh
+./setup.sh
 source venv/bin/activate
-pip install psutil requests
 ```
+
+**File:** [setup.sh](scripts/setup.sh)
+
+### Required Dependencies
+
+| Dependency | Purpose |
+|---|---|
+| Python 3 | Script execution |
+| python3-venv | Virtual environment |
+| psutil | System resource monitoring |
+| requests | Application health checking |
+
+Once the setup is complete, execute the Python scripts
+from the activated virtual environment.
 
 ### Objective 1: System Health Monitoring
 
 Uses `psutil` to monitor Linux resources and print console alerts when thresholds are exceeded.
 
 | Metric | Alert threshold |
-|---|---:|
 | CPU | > 80% |
 | Memory | > 85% |
 | Root disk | > 90% |
 | Running processes | > 300 |
 
 ```bash
+source venv/bin/activate
 python System_Health_Monitor.py
 ```
 
 **File:** [System_Health_Monitor.py](scripts/System_Health_Monitor.py)
 
-![System health report](screenshots/13-system-health.png)
-![Console alert](screenshots/14-system-alert.png)
+![System health report](./screenshots/system-health.png)
+
 
 ### Objective 4: Application Health Checker
 
@@ -125,13 +135,14 @@ Uses `requests` to check application availability. Successful HTTP responses ind
 Configure a reachable application URL and certificate trust for HTTPS.
 
 ```bash
+source venv/bin/activate
 python Application_Health_Check.py
 ```
 
 **File:** [Application_Health_Check.py](scripts/Application_Health_Check.py)
 
-![Application UP](screenshots/15-application-up.png)
-![Application DOWN](screenshots/16-application-down.png)
+![Application DOWN](./screenshots/application-down.png)
+![Application UP](./screenshots/application-up.png)
 
 ---
 

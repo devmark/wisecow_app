@@ -10,7 +10,11 @@ print("Date:", datetime.now())
 print("Application URL:", url)
 
 try:
-    response = requests.get(url, timeout=10)
+    response = requests.get(
+    url,
+    timeout=10,
+    verify="/home/ubuntu/wisecow-tls/tls.crt"
+)
 
     print("HTTP Status Code:", response.status_code)
 
